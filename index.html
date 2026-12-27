@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김나린 | AI Agent Engineer</title>
+<meta name="description" content="AI Agent Engineer를 지망하는 김나린의 포트폴리오입니다.">
+<meta property="og:title" content="김나린 | AI Agent Engineer">
+<meta property="og:description" content="AI Agent Engineer를 지망하는 김나린의 포트폴리오입니다.">
+<link rel="icon" href="img/bear.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로 가기</a>
+<div class="wrap home">
+<header class="side" id="contact">
+  <img class="face" src="img/bear.webp" width="420" height="420" alt="프로필 사진으로 쓰는 북극곰">
+  <h1>김나린</h1>
+  <p class="role">AI Agent Engineer 지망</p>
+  <p class="intro">AI 에이전트를 만듭니다. 도구 사용, 장애 복구, 평가에 관심이 있습니다.</p>
+  <nav aria-label="주 메뉴"><ul>
+    <li><a href="#works">프로젝트</a></li>
+    <li><a href="#ways">일하는 방식</a></li>
+    <li><a href="#skills">기술</a></li>
+    <li><a href="#school">학력</a></li>
+  </ul></nav>
+  <p class="mail"><a href="mailto:ppoobb9447@gmail.com">ppoobb9447@gmail.com</a></p>
+  <a class="btn" href="https://github.com/Xnarin"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.52.1.72-.23.72-.5v-1.95c-2.92.63-3.54-1.24-3.54-1.24-.48-1.21-1.17-1.54-1.17-1.54-.95-.65.08-.64.08-.64 1.06.08 1.61 1.09 1.61 1.09.94 1.61 2.47 1.14 3.07.87.1-.68.37-1.14.67-1.41-2.33-.26-4.79-1.17-4.79-5.19 0-1.15.41-2.08 1.08-2.82-.1-.27-.47-1.34.1-2.78 0 0 .89-.28 2.89 1.08a10 10 0 0 1 5.26 0c2-1.36 2.88-1.08 2.88-1.08.58 1.44.22 2.51.11 2.78.67.74 1.08 1.67 1.08 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.71.96.71 1.94v2.88c0 .28.19.61.73.5A10.5 10.5 0 0 0 12 1.5Z"/></svg>GitHub</a>
+</header>
+<main id="main">
+<section id="works">
+  <h2>프로젝트</h2>
+  <!-- 새 프로젝트는 아래 <a class="work"> 하나를 복사해 채운다 -->
+  <a class="work" href="rca-agent-anchoring.html">
+    <span class="cover v-rca"><img class="dots" src="img/rca-hero.webp" width="1600" height="814" alt="시험 477문제의 채점 결과. 기존 에이전트는 28%, 최종 방식은 94%를 맞혔다"></span>
+    <div>
+      <h3>도구가 틀려도 버티는 장애 분석 에이전트</h3>
+      <p class="when">2026년 12월, 개인 프로젝트</p>
+      <p class="what">장애 원인을 찾는 에이전트가 틀린 의심 순위에 끌려가는 원인을 밝히고, 순위 밖도 조사하도록 고쳤습니다.</p>
+      <p class="got">정답이 빠진 순위에서 정답률 28% → 94%</p>
+      <p class="tech">Python, LiteLLM, Claude Haiku 5.5, pytest</p>
+    </div>
+  </a>
+  <a class="work" href="how-agents-work.html">
+    <span class="cover v-haw"><img class="site" src="img/haw-site.webp" width="1600" height="806" alt="How Agents Work 웹 교과서의 첫 화면"></span>
+    <div>
+      <h3>How Agents Work</h3>
+      <p class="when">2026년 12월, 개인 프로젝트</p>
+      <p class="what">오픈소스 AI 에이전트 34개를 분석해 웹 교과서로 만들고, 여러 프로세스가 같은 도구를 겹쳐 실행하는 문제를 재현해 고쳤습니다.</p>
+      <p class="got">5개 프로세스 경합에서 중복 실행 8건 → 0건</p>
+      <p class="tech">Node.js, SQLite, Python, GitHub Actions</p>
+    </div>
+  </a>
+</section>
+<section id="ways">
+  <h2>일하는 방식</h2>
+  <dl class="rows">
+    <div><dt>비교 대상부터</dt><dd>장애 분석 에이전트는 순위 도구를 아예 뺀 조건과 비교했습니다. 정보가 더 적은데도 87%&#8288;를 맞혀, 틀린 순위가 문제라는 것을 알았습니다.</dd></div>
+    <div><dt>조건을 바꿔 다시</dt><dd>결제에서는 없던 중복 실행이, 중복을 걸러 주지 않는 메일로 바꾸자 드러났습니다.</dd></div>
+    <div><dt>한계도 함께</dt><dd>버린 방법, 늘어난 비용, 확인하지 못한 범위, AI에게 맡긴 일을 결과 옆에 적습니다.</dd></div>
+  </dl>
+</section>
+<section id="skills">
+  <h2>기술</h2>
+  <dl class="rows">
+    <div><dt>언어</dt><dd>Python, JavaScript (Node.js)</dd></div>
+    <div><dt>AI 에이전트</dt><dd>Claude API, LiteLLM, 도구 호출, Agent Skill 설계</dd></div>
+    <div><dt>평가</dt><dd>대조 실험, 개발용과 시험용 문제 분리, 토큰과 비용 기록</dd></div>
+    <div><dt>데이터베이스</dt><dd>SQLite</dd></div>
+    <div><dt>테스트와 배포</dt><dd>pytest, node:test, GitHub Actions, GitHub Pages</dd></div>
+  </dl>
+</section>
+<section id="school">
+  <h2>학력</h2>
+  <dl class="rows"><div><dt>서울시립대학교</dt><dd>2027년 2월 졸업 예정</dd></div></dl>
+</section>
+</main>
+</div>
+</body>
+</html>

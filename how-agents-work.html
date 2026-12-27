@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Agents Work | 김나린</title>
+<meta name="description" content="오픈소스 AI 에이전트 34개를 분석하고, 여러 프로세스가 같은 도구를 겹쳐 실행하는 문제를 고쳤습니다.">
+<meta property="og:title" content="How Agents Work | 김나린">
+<meta property="og:description" content="오픈소스 AI 에이전트 34개를 분석하고, 여러 프로세스가 같은 도구를 겹쳐 실행하는 문제를 고쳤습니다.">
+<link rel="icon" href="img/bear.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="nav"><div class="wrap">
+  <a class="me" href="index.html"><img src="img/bear.webp" alt="" width="32" height="32">김나린</a>
+  <nav aria-label="주 메뉴"><ul>
+    <li><a href="index.html#works">프로젝트</a></li>
+    <li class="hide"><a href="index.html#ways">일하는 방식</a></li>
+    <li class="hide"><a href="index.html#skills">기술</a></li>
+    <li><a href="index.html#contact">연락처</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+<div class="wrap top">
+  <h1>How Agents Work</h1>
+  <p class="intro">오픈소스 AI 에이전트 34개를 분석해 웹 교과서로 만들었습니다. 외부 개발자의 피드백을 계기로 도구 실행 장애를 재현하고, 중복 실행을 고쳤습니다.</p>
+  <div class="stage"><span class="cover v-haw"><img class="site" src="img/haw-site.webp" width="1600" height="806" alt="How Agents Work 웹 교과서의 첫 화면"></span></div>
+  <dl class="facts"><div><dt>기간</dt><dd>2026년 12월</dd></div><div><dt>인원</dt><dd>1명</dd></div><div><dt>기술</dt><dd>Node.js, SQLite, Python, GitHub Actions</dd></div><div><dt>바로 가기</dt><dd><a href="https://xnarin.github.io/how-agents-work/">웹 교과서</a>, <a href="https://github.com/Xnarin/how-agents-work">코드</a></dd></div></dl>
+</div>
+<div class="wrap case">
+  <nav class="toc" aria-label="이 글의 차례"><ul><li><a href="#sum">한눈에 보기</a></li><li><a href="#book">웹 교과서</a></li><li><a href="#problem">문제</a></li><li><a href="#cause">원인</a></li><li><a href="#fix">해결</a></li><li><a href="#result">결과</a></li><li><a href="#limit">한계</a></li><li><a href="#role">제가 한 일</a></li></ul></nav>
+  <article>
+<section id="sum"><dl class="sum">
+  <div><dt>문제</dt><dd>다섯 프로세스가 같은 메일을 동시에 요청하자 10건 중 8건이 중복 발송됐습니다.</dd></div>
+  <div><dt>원인</dt><dd>기록 파일은 하나였지만 시작할 때만 읽었고, 잠금은 프로세스 안에서만 통했습니다.</dd></div>
+  <div><dt>해결</dt><dd>기록을 SQLite로 바꾸고, 먼저 등록한 프로세스만 실행하게 했습니다.</dd></div>
+  <div><dt>결과</dt><dd class="good">같은 조건에서 중복 발송이 0건이 됐습니다.</dd></div>
+</dl></section>
+
+<section id="book"><h2>에이전트 34개의 코드를 분석해 정리했습니다</h2>
+  <p>LangGraph, Cline, OpenCode, Letta 같은 오픈소스의 코드와 변경 기록을 19개 장으로 정리해 한국어와 영어로 공개했습니다. 개발자가 직접 밝힌 이유와 코드를 보고 추론한 이유를 나눠 적고, 코드 링크 2,629개의 위치를 자동으로 검사합니다.</p>
+  <figure><div class="bare"><img src="img/haw-case.webp" width="1600" height="1075" loading="lazy" alt="웹 교과서에서 스트리밍과 도구 실행 안정성을 다룬 글"></div><figcaption>아래 실험도 이 교과서에 글로 실었습니다.</figcaption></figure>
+</section>
+
+<section id="problem"><h2>같은 메일이 다섯 통 나갔습니다</h2>
+  <p>에이전트가 도구를 실행하다 끊기거나 여러 개가 동시에 돌 때를 내 컴퓨터에서 재현했습니다. 프로세스 하나로는 테스트를 모두 통과했습니다. 이어서 프로세스 다섯 개로 동시 요청과 강제 종료를 섞은 12개 상황, 요청 45건을 시험했습니다. 모의 메일 서버에 같은 메일을 동시에 요청한 두 상황에서 8건이 중복 발송됐습니다.</p>
+</section>
+
+<section id="cause"><h2>결제만 봤다면 몰랐을 문제입니다</h2>
+  <p>다섯 프로세스가 같은 결제를 요청해도 한 번만 처리됐습니다. 잠금이 막은 것처럼 보였지만, 요청은 다섯 번 모두 나갔고 모의 결제 서버가 중복을 걸러 준 것이었습니다. 중복을 걸러 주지 않는 메일로 바꾸자 다섯 통이 모두 나갔습니다.</p>
+  <p>다섯 프로세스는 같은 기록 파일을 썼습니다. 하지만 파일을 시작할 때 한 번만 읽었고, 잠금도 각자의 메모리에 있었습니다. 그래서 다른 프로세스가 이미 실행 중인 것을 알 수 없었습니다.</p>
+</section>
+
+<section id="fix"><h2>먼저 등록한 하나만 실행하게 했습니다</h2>
+  <figure><div class="two">
+    <div><p>고치기 전<span>각자 메모리에 있는 기록만 확인</span></p><svg viewBox="30 12 306 236" role="img" aria-label="다섯 프로세스가 각자 메모리에 있는 기록만 보고 메일을 다섯 통 보낸다. 네 통이 중복이다"><path class="w" d="M66 34H262"/><circle class="n" cx="52" cy="34" r="14"/><text x="52" y="39" text-anchor="middle">1</text><rect class="n" x="132" y="19" width="62" height="30" rx="6"/><text x="163" y="39" text-anchor="middle">메모리</text><rect class="ok" x="262" y="19" width="66" height="30" rx="6"/><text class="oktext" x="295" y="39" text-anchor="middle">발송</text><path class="w" d="M66 82H262"/><circle class="n" cx="52" cy="82" r="14"/><text x="52" y="87" text-anchor="middle">2</text><rect class="n" x="132" y="67" width="62" height="30" rx="6"/><text x="163" y="87" text-anchor="middle">메모리</text><rect class="bad" x="262" y="67" width="66" height="30" rx="6"/><text class="oktext" x="295" y="87" text-anchor="middle">중복</text><path class="w" d="M66 130H262"/><circle class="n" cx="52" cy="130" r="14"/><text x="52" y="135" text-anchor="middle">3</text><rect class="n" x="132" y="115" width="62" height="30" rx="6"/><text x="163" y="135" text-anchor="middle">메모리</text><rect class="bad" x="262" y="115" width="66" height="30" rx="6"/><text class="oktext" x="295" y="135" text-anchor="middle">중복</text><path class="w" d="M66 178H262"/><circle class="n" cx="52" cy="178" r="14"/><text x="52" y="183" text-anchor="middle">4</text><rect class="n" x="132" y="163" width="62" height="30" rx="6"/><text x="163" y="183" text-anchor="middle">메모리</text><rect class="bad" x="262" y="163" width="66" height="30" rx="6"/><text class="oktext" x="295" y="183" text-anchor="middle">중복</text><path class="w" d="M66 226H262"/><circle class="n" cx="52" cy="226" r="14"/><text x="52" y="231" text-anchor="middle">5</text><rect class="n" x="132" y="211" width="62" height="30" rx="6"/><text x="163" y="231" text-anchor="middle">메모리</text><rect class="bad" x="262" y="211" width="66" height="30" rx="6"/><text class="oktext" x="295" y="231" text-anchor="middle">중복</text></svg></div>
+    <div><p>고친 뒤<span>SQLite에 먼저 등록한 하나만 실행</span></p><svg viewBox="30 12 306 236" role="img" aria-label="다섯 프로세스가 SQLite에 등록을 시도하고, 먼저 등록한 하나만 메일을 보낸다"><path class="w" d="M66 226C110 226 108 130 140 130"/><path class="w" d="M66 178C110 178 108 130 140 130"/><path class="w" d="M66 130C110 130 108 130 140 130"/><path class="w" d="M66 82C110 82 108 130 140 130"/><path class="w wok" d="M66 34C110 34 108 130 140 130"/><circle class="n" cx="52" cy="34" r="14"/><text x="52" y="39" text-anchor="middle">1</text><circle class="n" cx="52" cy="82" r="14"/><text x="52" y="87" text-anchor="middle">2</text><circle class="n" cx="52" cy="130" r="14"/><text x="52" y="135" text-anchor="middle">3</text><circle class="n" cx="52" cy="178" r="14"/><text x="52" y="183" text-anchor="middle">4</text><circle class="n" cx="52" cy="226" r="14"/><text x="52" y="231" text-anchor="middle">5</text><path class="w wok" d="M214 130H262"/><rect class="n" x="132" y="102" width="82" height="56" rx="8"/><text x="173" y="126" text-anchor="middle">SQLite</text><text x="173" y="146" text-anchor="middle">기록</text><rect class="ok" x="262" y="115" width="66" height="30" rx="6"/><text class="oktext" x="295" y="135" text-anchor="middle">발송</text></svg></div>
+  </div><figcaption>동그라미가 프로세스입니다. 다섯이 같은 영수증 메일을 동시에 요청했습니다. 메일 서버는 모의 서버입니다.</figcaption></figure>
+  <ul>
+    <li>Node.js에 들어 있는 SQLite를 써서 따로 설치할 것이 없습니다.</li>
+    <li>느린 외부 호출이 잠금을 오래 잡지 않도록 호출은 트랜잭션 밖에 뒀습니다.</li>
+    <li>결과를 알 수 없는 메일은 다시 보내지 않고 멈춰서 사람이 확인하게 했습니다. 단순 알림은 다시 보내는 편이 낫다고 판단했지만, 아직 구현하지 않았습니다.</li>
+  </ul>
+  <h3>쓰지 않은 방법</h3>
+  <p>파일 잠금은 운영체제마다 동작이 달라서 뺐습니다. Redis와 PostgreSQL은 누구나 설치 없이 재현할 수 있어야 해서 쓰지 않았습니다.</p>
+</section>
+
+<section id="result"><h2>중복 실행이 사라졌습니다</h2>
+  <figure><table>
+    <thead><tr><th scope="col">12개 상황, 요청 45건</th><th scope="col">고치기 전</th><th scope="col">고친 뒤</th></tr></thead>
+    <tbody>
+      <tr class="key"><th scope="row">중복 실행</th><td>8건</td><td class="good">0건</td></tr>
+      <tr><th scope="row">외부 호출</th><td>40회</td><td>17회</td></tr>
+      <tr><th scope="row">같은 ID로 온 다른 요청 발견</th><td>0/4건</td><td>4/4건</td></tr>
+      <tr><th scope="row">정상 요청 처리</th><td>5/5건</td><td>5/5건</td></tr>
+    </tbody>
+  </table><figcaption>저장소에서 <code>npm run lab:multiprocess</code>를 실행하면 API 비용 없이 같은 실험을 돌려 볼 수 있습니다.</figcaption></figure>
+</section>
+
+<section id="limit"><h2>한계</h2><ul>
+  <li>한 컴퓨터 안에서만 통합니다. 서버가 여러 대라면 네트워크 데이터베이스가 필요합니다.</li>
+  <li>외부 서버가 중복을 걸러 주지 않으면 “정확히 한 번”은 보장할 수 없습니다. 그래서 결과를 모를 때는 멈춥니다.</li>
+  <li>로컬에서 만든 모의 장애로 쟀습니다. 실제 서비스의 장애율이 아닙니다.</li>
+</ul></section>
+
+<section id="role"><h2>제가 한 일</h2><dl class="rows" style="margin-top:20px">
+  <div><dt>직접 정한 것</dt><dd>문서를 늘리는 대신 장애를 재현하는 실험으로 바꾼 방향, 결제와 메일을 나눠 재는 조건, 위험에 따라 멈출 일과 다시 할 일을 나누는 기준(아직 구현 전)</dd></div>
+  <div><dt>AI에게 맡긴 것</dt><dd>오픈소스 34개의 분석 초안, 실험 코드의 초기 설계와 구현</dd></div>
+</dl></section>
+</article>
+</div>
+<div class="wrap next"><a href="rca-agent-anchoring.html"><span class="cover v-rca"><img class="dots" src="img/rca-hero.webp" width="1600" height="814" alt="시험 477문제의 채점 결과. 기존 에이전트는 28%, 최종 방식은 94%를 맞혔다"></span><div><p>다음 프로젝트</p><h2>도구가 틀려도 버티는 장애 분석 에이전트</h2></div></a></div>
+</main>
+
+</body>
+</html>

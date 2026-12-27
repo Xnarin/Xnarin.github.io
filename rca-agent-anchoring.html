@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도구가 틀려도 버티는 장애 분석 에이전트 | 김나린</title>
+<meta name="description" content="장애 원인을 찾는 에이전트가 틀린 순위에 끌려가지 않게 고쳤습니다. 정답률 28%에서 94%로.">
+<meta property="og:title" content="도구가 틀려도 버티는 장애 분석 에이전트 | 김나린">
+<meta property="og:description" content="장애 원인을 찾는 에이전트가 틀린 순위에 끌려가지 않게 고쳤습니다. 정답률 28%에서 94%로.">
+<link rel="icon" href="img/bear.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="nav"><div class="wrap">
+  <a class="me" href="index.html"><img src="img/bear.webp" alt="" width="32" height="32">김나린</a>
+  <nav aria-label="주 메뉴"><ul>
+    <li><a href="index.html#works">프로젝트</a></li>
+    <li class="hide"><a href="index.html#ways">일하는 방식</a></li>
+    <li class="hide"><a href="index.html#skills">기술</a></li>
+    <li><a href="index.html#contact">연락처</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+<div class="wrap top">
+  <h1>도구가 틀려도 버티는 장애 분석 에이전트</h1>
+  <p class="intro">장애 원인을 찾는 에이전트가 틀린 의심 순위에 끌려가지 않게 고쳤습니다. 모델은 바꾸지 않았습니다.</p>
+  <div class="stage"><span class="cover v-rca"><img class="dots" src="img/rca-hero.webp" width="1600" height="814" alt="시험 477문제의 채점 결과. 기존 에이전트는 28%, 최종 방식은 94%를 맞혔다"></span></div>
+  <p class="cap">한 칸이 한 문제입니다. 순위에서 정답이 빠진 477문제를 세 번씩 풀어, 두 번 이상 맞힌 문제를 칠했습니다.</p>
+  <dl class="facts"><div><dt>기간</dt><dd>2026년 12월</dd></div><div><dt>인원</dt><dd>1명</dd></div><div><dt>기술</dt><dd>Python, LiteLLM, Claude Haiku 5.5, pytest</dd></div><div><dt>코드</dt><dd><a href="https://github.com/Xnarin/rca-agent-anchoring">rca-agent-anchoring</a></dd></div></dl>
+</div>
+<div class="wrap case">
+  <nav class="toc" aria-label="이 글의 차례"><ul><li><a href="#sum">한눈에 보기</a></li><li><a href="#problem">문제</a></li><li><a href="#cause">원인</a></li><li><a href="#fix">해결</a></li><li><a href="#result">결과</a></li><li><a href="#limit">한계</a></li><li><a href="#role">제가 한 일</a></li></ul></nav>
+  <article>
+<section id="sum"><dl class="sum">
+  <div><dt>문제</dt><dd>의심 순위에서 정답이 빠지면 정답률이 93%&#8288;에서 28%&#8288;로 떨어졌습니다.</dd></div>
+  <div><dt>원인</dt><dd>에이전트가 순위에 있는 서비스 위주로 조사했습니다.</dd></div>
+  <div><dt>해결</dt><dd>전체 현황을 보는 도구를 만들어 답하기 전에 부르게 하고, 추론 강도를 높였습니다.</dd></div>
+  <div><dt>결과</dt><dd class="good">개발에 쓰지 않은 477문제에서 94%&#8288;를 맞혔습니다.</dd></div>
+</dl></section>
+
+<section id="problem"><h2>순위 하나가 틀리자 에이전트도 틀렸습니다</h2>
+  <p>이 에이전트는 통계 도구가 준 “이상 서비스 순위”를 먼저 보고 조사할 곳을 정합니다. 도구가 틀리면 어떻게 되는지 보려고 순위에서 정답 서비스를 일부러 뺐습니다. 지시문에 “순위 하나만 믿지 말라”고 적혀 있는데도 정답률이 28%&#8288;로 떨어졌습니다.</p>
+  <figure><dl class="bars"><div><dt>정상 순위</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.93)"></span><b>93%</b></dd></div><div><dt>순위 없음</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.87)"></span><b>87%</b></dd></div><div class="low"><dt>정답이 빠진 순위</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.28)"></span><b>28%</b></dd><dd class="note">순위가 아예 없을 때보다도 낮음</dd></div></dl><figcaption>시험용 477문제를 세 번씩 푼 평균입니다.</figcaption></figure>
+</section>
+
+<section id="cause"><h2>정보가 부족해서가 아니었습니다</h2>
+  <p>순위 도구를 아예 없앤 에이전트와 비교했습니다. 정보가 더 적은데도 87%&#8288;를 맞혔으니, 정보 부족만으로는 설명되지 않습니다.</p>
+  <p>풀이 기록을 보니 정답 서비스를 한 번이라도 조회한 비율이 순위가 없을 때는 94%, 정답이 빠진 순위를 받았을 때는 33%&#8288;였습니다. 틀린 순위가 조사 범위를 좁힌 것으로 해석했습니다.</p>
+</section>
+
+<section id="fix"><h2>순위 밖도 보게 했습니다</h2>
+  <figure><p class="hint">그림을 옆으로 밀어 보세요</p><div class="pic" tabindex="0" role="group" aria-label="그림, 좁은 화면에서는 옆으로 밀어 보기"><img src="img/rca-flow.webp" width="1600" height="335" loading="lazy" alt="기존은 순위 확인, 의심 서비스 조사, 답 제출 순서. 최종은 순위 확인 다음에 전체 현황 확인이 추가됨"></div><figcaption>초록색이 새로 넣은 단계입니다.</figcaption></figure>
+  <h3>전체 현황 도구</h3>
+  <p>모든 서비스의 장애 전후 값을 이름순으로 보여 줍니다. 또 하나의 순위가 되지 않도록 점수는 넣지 않았습니다. 아래 문제에서는 순위에 없던 email의 CPU가 뛴 것을 보고 정답을 찾았습니다.</p>
+  <figure><p class="hint">그림을 옆으로 밀어 보세요</p><div class="pic" tabindex="0" role="group" aria-label="그림, 좁은 화면에서는 옆으로 밀어 보기"><img src="img/rca-example.webp" width="1600" height="526" loading="lazy" alt="기존 방식은 순위에 없는 email을 놓치고 productcatalog를 답으로 냈고, 최종 방식은 email의 CPU가 0.28에서 18.3으로 뛴 것을 보고 맞혔다"></div><figcaption>email 서비스의 CPU에 장애를 낸 실제 문제입니다.</figcaption></figure>
+  <h3>부르는 시점까지 정한 지시</h3>
+  <p>도구가 있다고만 알리면 82문제 중 15개에서 부르지 않았습니다. “답을 내기 전에 부르라”고 정하자 1개로 줄었습니다. 여기에 추론 강도까지 높였습니다.</p>
+  <figure><dl class="bars"><div><dt>기존</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.33)"></span><b>33%</b></dd></div><div><dt>새 도구가 있다고 알려 줌</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.82)"></span><b>82%</b></dd></div><div><dt>답을 내기 전에 부르게 함</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.91)"></span><b>91%</b></dd></div><div class="best"><dt>추론 강도까지 높임</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.95)"></span><b>95%</b></dd></div></dl><figcaption>고치는 데 쓴 82문제의 정답률입니다. 33%&#8288;는 세 번 평균, 나머지는 한 번 푼 결과입니다. 최종 성능은 아래의 다른 477문제로 쟀습니다.</figcaption></figure>
+  <h3>버린 방법</h3>
+  <p>첫 답을 돌려보내 다시 생각하게 했더니 164번 중 3번은 고치고 3번은 망쳤습니다. 고친 것이 더 많을 때만 쓰기로 미리 정해 두어서 버렸습니다.</p>
+</section>
+
+<section id="result"><h2>정답이 빠진 순위를 받아도 94%&#8288;를 맞혔습니다</h2>
+  <figure><dl class="bars"><div class="low"><dt>기존</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.28)"></span><b>28%</b></dd></div><div><dt>LLM 없이 계산만</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.69)"></span><b>69%</b></dd></div><div><dt>추론 강도만 높임</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.71)"></span><b>71%</b></dd></div><div><dt>순위 도구 빼기</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.87)"></span><b>87%</b></dd><dd class="note">추론 강도가 낮을 때</dd></div><div class="best"><dt>최종 방식</dt><dd><span class="bar" style="width:calc((100% - 4rem) * 0.94)"></span><b>94%</b></dd></div></dl><figcaption>순위에서 정답이 빠졌을 때, 개발에 쓰지 않은 477문제를 세 번씩 푼 평균입니다. 735문제를 고치기 82, 고르기 176, 시험 477로 나눴고, 시험 전에 정한 비교 6가지를 모두 통과했습니다.</figcaption></figure>
+  <p>추론 강도만 높이면 71%&#8288;였고, 같은 강도에서 도구와 지시를 더하자 94%&#8288;가 됐습니다. 순위가 정상일 때도 93%&#8288;에서 97%&#8288;로 올랐습니다.</p>
+</section>
+
+<section id="limit"><h2>한계</h2><ul>
+  <li>문제당 비용이 1.6~2.2배로 늘었습니다. 약 0.004달러입니다.</li>
+  <li>순위 도구를 뺄 수 있다면 빼는 편이 더 단순합니다. 추론 강도까지 맞추면 95%&#8288;로 거의 같았습니다(연습용 258문제). 이 방법은 뺄 수 없는 도구가 틀렸을 때 필요합니다.</li>
+  <li>순위를 일부러 망가뜨린 시험이고, 모델 하나와 시스템 세 종류로만 확인했습니다.</li>
+  <li>네트워크 패킷 손실에는 약합니다. 순위에서 정답이 빠지면 75%&#8288;로, 순위 도구를 뺀 방식(79%)보다 낮았습니다.</li>
+  <li>시험 전에 코드를 고정했지만, 첫 커밋을 시험 뒤에 올려서 git 기록으로는 증명할 수 없습니다.</li>
+</ul></section>
+
+<section id="role"><h2>제가 한 일</h2><dl class="rows" style="margin-top:20px">
+  <div><dt>직접 정한 것</dt><dd>모델 대신 에이전트의 구조를 고치는 방향, 90문제에서 735문제로 확대, 문제를 나누는 방법, 합격 기준과 버릴 방법</dd></div>
+  <div><dt>가져다 쓴 것</dt><dd>공개 벤치마크 <a href="https://github.com/phamquiluan/RCAEval">RCAEval</a>의 기본 에이전트와 도구 8종, 장애 데이터, 채점기</dd></div>
+  <div><dt>AI에게 맡긴 것</dt><dd>Claude Code로 코드와 문서 작성, 실험 실행, 분석과 개선안 초안</dd></div>
+</dl></section>
+</article>
+</div>
+<div class="wrap next"><a href="how-agents-work.html"><span class="cover v-haw"><img class="site" src="img/haw-site.webp" width="1600" height="806" alt="How Agents Work 웹 교과서의 첫 화면"></span><div><p>다음 프로젝트</p><h2>How Agents Work</h2></div></a></div>
+</main>
+
+</body>
+</html>
