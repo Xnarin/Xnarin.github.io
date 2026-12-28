@@ -66,6 +66,7 @@ a { color: inherit; text-underline-offset: 0.22em; }
 .work .when, .work .tech { color: var(--soft); font-size: 0.9375rem; }
 .work .when { margin-top: 4px; }
 .work .what { margin-top: 12px; line-height: 1.7; }
+.work .skill { margin-top: 8px; font-weight: 600; line-height: 1.6; }
 .nums { margin-top: 12px; }
 .nums div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-block: 5px; border-top: 1px solid var(--rule); }
 .nums dt { color: var(--soft); font-size: 0.9375rem; }
@@ -106,7 +107,8 @@ a { color: inherit; text-underline-offset: 0.22em; }
 .case h3 + .tbl { margin-top: 14px; }
 .case section ul { padding-left: 1.2em; }
 .case section li + li { margin-top: 8px; }
-.case figure { margin-top: 32px; }
+.case section > .rows { margin-top: 20px; }
+.case figure { margin-top: 32px; container-type: inline-size; }
 .case figure .pic { overflow-x: auto; padding: clamp(18px, 3vw, 36px); border: 1px solid var(--rule); border-radius: 14px; }
 .case figure .pic img, .case figure .pic svg { width: 100%; min-width: 560px; }
 .case figure .bare { overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; }
@@ -157,9 +159,11 @@ pre code { font-size: 0.875rem; }
 .prob > dl dd { max-width: 40em; }
 .prob > p { max-width: 42em; margin-top: 18px; }
 .prob > .tbl { margin-top: 20px; }
-.dia { min-width: 720px !important; }
-.dia text { font: 600 17px "Pretendard Variable", Pretendard, sans-serif; fill: var(--ink); }
-.dia .s { font-size: 14.5px; font-weight: 500; fill: var(--soft); }
+.pic:has(.dia) { padding: 16px !important; }
+.dia { min-width: 600px !important; }
+@container (max-width: 633px) { .hint { display: block; } }
+.dia text { font: 600 18px "Pretendard Variable", Pretendard, sans-serif; fill: var(--ink); }
+.dia .s { font-size: 16px; font-weight: 500; fill: var(--soft); }
 .dia .w { fill: none; stroke: #9aa7ba; stroke-width: 2; }
 .dia .n { fill: #fff; stroke: #9aa7ba; stroke-width: 1.5; }
 .dia .g { fill: #e6f4ea; stroke: var(--good); stroke-width: 2; }
@@ -211,7 +215,6 @@ pre code { font-size: 0.875rem; }
   .stage .cover { aspect-ratio: 3 / 2; }
   .stage .cover .dots { width: 86%; }
   .stage .cover .site { width: 151%; }
-    .hint { display: block; }
   .bars > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .bars .note { grid-column: 1; }
   th, td { padding-left: 12px; }
