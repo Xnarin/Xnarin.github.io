@@ -30,64 +30,159 @@
   <dl class="facts"><div><dt>기간</dt><dd>2026년 12월</dd></div><div><dt>인원</dt><dd>1명</dd></div><div><dt>기술</dt><dd>Node.js, SQLite, Python, GitHub Actions</dd></div><div><dt>바로 가기</dt><dd><a href="https://xnarin.github.io/how-agents-work/">웹 교과서</a>, <a href="https://github.com/Xnarin/how-agents-work">코드</a></dd></div></dl>
 </div>
 <div class="wrap case">
-  <nav class="toc" aria-label="이 글의 차례"><ul><li><a href="#sum">한눈에 보기</a></li><li><a href="#book">웹 교과서</a></li><li><a href="#problem">문제</a></li><li><a href="#cause">원인</a></li><li><a href="#fix">해결</a></li><li><a href="#result">결과</a></li><li><a href="#limit">한계</a></li><li><a href="#role">제가 한 일</a></li></ul></nav>
+  <nav class="toc" aria-label="이 글의 차례"><ul><li><a href="#kpi">핵심 지표</a></li><li><a href="#s">상황</a></li><li><a href="#t">과제</a></li><li><a href="#a">행동</a><ul><li><a href="#a1">병목 1</a></li><li><a href="#a2">병목 2</a></li><li><a href="#a3">병목 3</a></li><li><a href="#a4">병목 4</a></li><li><a href="#a5">기술 선택</a></li><li><a href="#a6">잡은 오류</a></li></ul></li><li><a href="#r">결과</a></li><li><a href="#skill">스킬 평가</a></li><li><a href="#book">웹 교과서</a></li><li><a href="#limit">한계</a></li><li><a href="#role">제가 한 일</a></li></ul></nav>
   <article>
-<section id="sum"><dl class="sum">
-  <div><dt>문제</dt><dd>다섯 프로세스가 같은 메일을 동시에 요청하자 10건 중 8건이 중복 발송됐습니다.</dd></div>
-  <div><dt>원인</dt><dd>기록 파일은 하나였지만 시작할 때만 읽었고, 잠금은 프로세스 안에서만 통했습니다.</dd></div>
-  <div><dt>해결</dt><dd>기록을 SQLite로 바꾸고, 먼저 등록한 프로세스만 실행하게 했습니다.</dd></div>
-  <div><dt>결과</dt><dd class="good">같은 조건에서 중복 발송이 0건이 됐습니다.</dd></div>
-</dl></section>
-
-<section id="book"><h2>에이전트 34개의 코드를 분석해 정리했습니다</h2>
-  <p>LangGraph, Cline, OpenCode, Letta 같은 오픈소스의 코드와 변경 기록을 19개 장으로 정리해 한국어와 영어로 공개했습니다. 개발자가 직접 밝힌 이유와 코드를 보고 추론한 이유를 나눠 적고, 코드 링크 2,629개의 위치를 자동으로 검사합니다.</p>
-  <figure><div class="bare"><img src="img/haw-case.webp" width="1600" height="1075" loading="lazy" alt="웹 교과서에서 스트리밍과 도구 실행 안정성을 다룬 글"></div><figcaption>아래 실험도 이 교과서에 글로 실었습니다.</figcaption></figure>
+<section id="kpi"><h2>핵심 지표</h2>
+  <dl class="kpi">
+    <div><dt>5개 프로세스 경합, 중복 발송</dt><dd>8건 <i>→</i> <b>0건</b></dd></div>
+    <div><dt>같은 45개 요청의 외부 호출</dt><dd>40회 <i>→</i> <b>17회</b></dd></div>
+    <div><dt>장애 상황 8가지 통과</dt><dd>0개 <i>→</i> <b>8개</b></dd></div>
+    <div><dt>무작위 장애 100번, 안전 규칙 위반</dt><dd>100번 <i>→</i> <b>0번</b></dd></div>
+    <div><dt>스킬이 읽는 토큰</dt><dd>108.8K <i>→</i> <b>14.1K</b></dd></div>
+    <div><dt>자동 테스트</dt><dd><b>74개 통과</b></dd></div>
+  </dl>
+  <p class="cap">로컬에서 만든 모의 장애로 잰 값이며 실제 서비스의 장애율이 아닙니다. 중복 발송과 외부 호출은 파일 기록과 SQLite를, 장애 상황 8가지와 무작위 장애는 비교용으로 만든 단순한 구현과 고친 구현을 비교했습니다.</p>
 </section>
 
-<section id="problem"><h2>같은 메일이 다섯 통 나갔습니다</h2>
-  <p>에이전트가 도구를 실행하다 끊기거나 여러 개가 동시에 돌 때를 내 컴퓨터에서 재현했습니다. 프로세스 하나로는 테스트를 모두 통과했습니다. 이어서 프로세스 다섯 개로 동시 요청과 강제 종료를 섞은 12개 상황, 요청 45건을 시험했습니다. 모의 메일 서버에 같은 메일을 동시에 요청한 두 상황에서 8건이 중복 발송됐습니다.</p>
+<section id="s"><h2>상황: 응답이 끊기면 도구가 두 번 실행될 수 있었습니다</h2>
+  <p>에이전트는 모델의 응답을 조금씩 받으면서 결제나 메일 발송 같은 도구를 실행합니다. 중간에 연결이 끊기거나 프로세스가 죽으면, 다시 시도할 때 같은 결제나 메일이 한 번 더 나갈 수 있습니다.</p>
+  <p>오픈소스 분석에 쓰던 제 코드에도 비슷한 결함이 있었습니다. 끝났다는 신호 없이 끊긴 응답을 성공으로 처리했습니다. 이를 고쳐 공개하자 외부 개발자가 “스트림이 끝난 것과 성공은 다르다”며 확인할 상황 6가지를 알려 줬고, 이 피드백에서 실험을 시작했습니다.</p>
 </section>
 
-<section id="cause"><h2>결제만 봤다면 몰랐을 문제입니다</h2>
-  <p>다섯 프로세스가 같은 결제를 요청해도 한 번만 처리됐습니다. 잠금이 막은 것처럼 보였지만, 요청은 다섯 번 모두 나갔고 모의 결제 서버가 중복을 걸러 준 것이었습니다. 중복을 걸러 주지 않는 메일로 바꾸자 다섯 통이 모두 나갔습니다.</p>
-  <p>다섯 프로세스는 같은 기록 파일을 썼습니다. 하지만 파일을 시작할 때 한 번만 읽었고, 잠금도 각자의 메모리에 있었습니다. 그래서 다른 프로세스가 이미 실행 중인 것을 알 수 없었습니다.</p>
+<section id="t"><h2>과제: 장애를 똑같이 재현하고 한 번만 실행되게 하기</h2>
+  <p>체크리스트를 한 줄 더 쓰는 대신 장애를 실제로 일으켜 고치기로 했습니다. 조건은 네 가지였습니다.</p>
+  <ul>
+    <li>유료 API 없이 누구나 같은 결과를 볼 수 있을 것</li>
+    <li>기다리는 시간에 기대지 않고, 정해 둔 지점에서 연결과 프로세스를 끊을 것</li>
+    <li>중복을 걸러 주는 결제와 걸러 주지 않는 메일을 따로 잴 것</li>
+    <li>모두 막아서 중복을 없애지 않도록, 정상 요청 5건은 모두 처리할 것</li>
+  </ul>
 </section>
 
-<section id="fix"><h2>먼저 등록한 하나만 실행하게 했습니다</h2>
-  <figure><div class="two">
+<section id="a"><h2>행동: 끊기는 지점마다 원인을 찾아 고쳤습니다</h2>
+  <p>연결을 끊는 모의 서버, 동시에 출발하는 프로세스 5개, 호출 횟수를 따로 세는 도구 서버를 만들었습니다. 도구 한 번의 실행은 네 단계이고, 그 사이 A, B, C에서 프로세스를 강제로 종료했습니다.</p>
+  <figure><p class="hint">그림을 옆으로 밀어 보세요</p><div class="pic" tabindex="0" role="group" aria-label="실행 단계 그림, 좁은 화면에서는 옆으로 밀어 보기">
+  <svg class="dia" viewBox="0 0 900 190" role="img" aria-label="실행 중으로 등록, 외부 도구 호출, 완료로 기록, 모델에 전달 순서로 진행한다. A는 등록과 호출 사이, B는 호출과 기록 사이, C는 기록과 전달 사이에서 종료한 지점이다">
+    <path class="w" d="M170 60H260M410 60H500M650 60H740"/>
+    <rect class="n" x="20" y="26" width="150" height="68" rx="10"/><text x="95" y="55" text-anchor="middle">등록</text><text class="s" x="95" y="77" text-anchor="middle">실행 중으로 표시</text>
+    <rect class="n" x="260" y="26" width="150" height="68" rx="10"/><text x="335" y="55" text-anchor="middle">외부 도구 호출</text><text class="s" x="335" y="77" text-anchor="middle">결제, 메일</text>
+    <rect class="n" x="500" y="26" width="150" height="68" rx="10"/><text x="575" y="55" text-anchor="middle">완료 기록</text><text class="s" x="575" y="77" text-anchor="middle">결과까지 저장</text>
+    <rect class="n" x="740" y="26" width="140" height="68" rx="10"/><text x="810" y="66" text-anchor="middle">모델에 전달</text>
+    <path class="cut" d="M215 40V124M455 40V124M695 40V124"/>
+    <circle class="k" cx="215" cy="140" r="17"/><text class="wt" x="215" y="146" text-anchor="middle">A</text><circle class="k" cx="455" cy="140" r="17"/><text class="wt" x="455" y="146" text-anchor="middle">B</text><circle class="k" cx="695" cy="140" r="17"/><text class="wt" x="695" y="146" text-anchor="middle">C</text>
+    <text class="s" x="215" y="180" text-anchor="middle">보내기 직전</text><text class="s" x="455" y="180" text-anchor="middle">보낸 직후</text><text class="s" x="695" y="180" text-anchor="middle">기록한 직후</text>
+  </svg></div><figcaption>검은 원이 프로세스를 강제로 종료한 지점입니다.</figcaption></figure>
+
+  <div class="prob" id="a1"><h3>병목 1. 끊긴 응답을 완성된 답으로 저장했습니다</h3>
+    <dl><div><dt>증상</dt><dd>비교용 단순 구현에서 잘린 문장이 최종 답으로 저장되고, 반만 받은 인자로 결제 도구가 실행됐습니다.</dd></div>
+    <div><dt>원인</dt><dd>에러 없이 스트림이 끝나면 성공으로 봤습니다.</dd></div>
+    <div><dt>해결</dt><dd>올바른 종료 이유가 있고 JSON을 끝까지 읽었을 때만 성공으로 처리했습니다.</dd></div>
+    <div><dt>결과</dt><dd class="good">무작위 장애 100번에서 잘못 저장 26번 → 0번, 반쪽 인자로 실행 13번 → 0번</dd></div></dl>
+<pre tabindex="0"><code>if (!stopReason || !VALID_STOP_REASONS.has(stopReason)) {
+  throw new StreamError(
+    `Anthropic stream ended without a valid explicit stop_reason (got: ${String(stopReason)})`,
+    // ...
+  );
+}</code></pre>
+  </div>
+
+  <div class="prob" id="a2"><h3>병목 2. 호출 ID만으로는 같은 요청인지 알 수 없었습니다</h3>
+    <dl><div><dt>증상</dt><dd>응답을 다시 요청하면 결제가 두 번 됐습니다. 반대로 같은 ID로 다른 주문이 오면 앞 주문의 결과를 돌려줬습니다.</dd></div>
+    <div><dt>원인</dt><dd>모델은 다시 시도할 때 새 호출 ID를 만듭니다. ID가 같을 때는 내용이 같은지 비교하지 않았습니다.</dd></div>
+    <div><dt>해결</dt><dd>호출 ID로 만든 키와 요청 내용으로 만든 키를 함께 쓰고, 키가 같아도 도구 이름과 인자를 비교해 다르면 거절했습니다.</dd></div>
+    <div><dt>결과</dt><dd class="good">ID가 바뀐 재시도의 결제 2번 → 1번, 같은 ID로 온 다른 요청 발견 0/4건 → 4/4건</dd></div></dl>
+  </div>
+
+  <div class="prob" id="a3"><h3>병목 3. 프로세스가 여러 개면 잠금이 통하지 않았습니다</h3>
+    <dl><div><dt>증상</dt><dd>5개 프로세스가 같은 영수증 메일을 동시에 요청하자 다섯 통이 모두 나갔습니다. 호출 ID가 같을 때와 다를 때를 합쳐 10건 중 8건이 중복이었습니다.</dd></div>
+    <div><dt>원인</dt><dd>기록 파일은 하나였지만 시작할 때만 읽었고, 잠금은 각 프로세스의 메모리에 있었습니다. 결제로 시험할 때는 모의 결제 서버가 중복을 걸러 줘서 드러나지 않았습니다.</dd></div>
+    <div><dt>해결</dt><dd>기록을 SQLite로 옮겼습니다. 쓰기 잠금을 먼저 잡고 등록한 하나만 실행하고, 나머지는 기다렸다가 저장된 결과를 받습니다.</dd></div>
+    <div><dt>결과</dt><dd class="good">중복 발송 8건 → 0건, 외부 호출 40회 → 17회</dd></div></dl>
+    <figure><div class="two">
     <div><p>고치기 전<span>각자 메모리에 있는 기록만 확인</span></p><svg viewBox="30 12 306 236" role="img" aria-label="다섯 프로세스가 각자 메모리에 있는 기록만 보고 메일을 다섯 통 보낸다. 네 통이 중복이다"><path class="w" d="M66 34H262"/><circle class="n" cx="52" cy="34" r="14"/><text x="52" y="39" text-anchor="middle">1</text><rect class="n" x="132" y="19" width="62" height="30" rx="6"/><text x="163" y="39" text-anchor="middle">메모리</text><rect class="ok" x="262" y="19" width="66" height="30" rx="6"/><text class="oktext" x="295" y="39" text-anchor="middle">발송</text><path class="w" d="M66 82H262"/><circle class="n" cx="52" cy="82" r="14"/><text x="52" y="87" text-anchor="middle">2</text><rect class="n" x="132" y="67" width="62" height="30" rx="6"/><text x="163" y="87" text-anchor="middle">메모리</text><rect class="bad" x="262" y="67" width="66" height="30" rx="6"/><text class="oktext" x="295" y="87" text-anchor="middle">중복</text><path class="w" d="M66 130H262"/><circle class="n" cx="52" cy="130" r="14"/><text x="52" y="135" text-anchor="middle">3</text><rect class="n" x="132" y="115" width="62" height="30" rx="6"/><text x="163" y="135" text-anchor="middle">메모리</text><rect class="bad" x="262" y="115" width="66" height="30" rx="6"/><text class="oktext" x="295" y="135" text-anchor="middle">중복</text><path class="w" d="M66 178H262"/><circle class="n" cx="52" cy="178" r="14"/><text x="52" y="183" text-anchor="middle">4</text><rect class="n" x="132" y="163" width="62" height="30" rx="6"/><text x="163" y="183" text-anchor="middle">메모리</text><rect class="bad" x="262" y="163" width="66" height="30" rx="6"/><text class="oktext" x="295" y="183" text-anchor="middle">중복</text><path class="w" d="M66 226H262"/><circle class="n" cx="52" cy="226" r="14"/><text x="52" y="231" text-anchor="middle">5</text><rect class="n" x="132" y="211" width="62" height="30" rx="6"/><text x="163" y="231" text-anchor="middle">메모리</text><rect class="bad" x="262" y="211" width="66" height="30" rx="6"/><text class="oktext" x="295" y="231" text-anchor="middle">중복</text></svg></div>
     <div><p>고친 뒤<span>SQLite에 먼저 등록한 하나만 실행</span></p><svg viewBox="30 12 306 236" role="img" aria-label="다섯 프로세스가 SQLite에 등록을 시도하고, 먼저 등록한 하나만 메일을 보낸다"><path class="w" d="M66 226C110 226 108 130 140 130"/><path class="w" d="M66 178C110 178 108 130 140 130"/><path class="w" d="M66 130C110 130 108 130 140 130"/><path class="w" d="M66 82C110 82 108 130 140 130"/><path class="w wok" d="M66 34C110 34 108 130 140 130"/><circle class="n" cx="52" cy="34" r="14"/><text x="52" y="39" text-anchor="middle">1</text><circle class="n" cx="52" cy="82" r="14"/><text x="52" y="87" text-anchor="middle">2</text><circle class="n" cx="52" cy="130" r="14"/><text x="52" y="135" text-anchor="middle">3</text><circle class="n" cx="52" cy="178" r="14"/><text x="52" y="183" text-anchor="middle">4</text><circle class="n" cx="52" cy="226" r="14"/><text x="52" y="231" text-anchor="middle">5</text><path class="w wok" d="M214 130H262"/><rect class="n" x="132" y="102" width="82" height="56" rx="8"/><text x="173" y="126" text-anchor="middle">SQLite</text><text x="173" y="146" text-anchor="middle">기록</text><rect class="ok" x="262" y="115" width="66" height="30" rx="6"/><text class="oktext" x="295" y="135" text-anchor="middle">발송</text></svg></div>
-  </div><figcaption>동그라미가 프로세스입니다. 다섯이 같은 영수증 메일을 동시에 요청했습니다. 메일 서버는 모의 서버입니다.</figcaption></figure>
+  </div><figcaption>동그라미가 프로세스입니다. 다섯이 같은 영수증 메일을 동시에 요청했습니다.</figcaption></figure>
+<pre tabindex="0"><code>-- 진행 중이거나 끝난 요청은 내용 키가 겹칠 수 없다. 실패한 기록은 남기고 재시도를 허용한다
+CREATE UNIQUE INDEX ux_ledger_active_semantic
+  ON ledger_records(semantic_key)
+  WHERE semantic_key IS NOT NULL AND state IN ('PENDING', 'DONE', 'UNKNOWN');
+
+BEGIN IMMEDIATE;   -- 쓰기 잠금을 먼저 잡는다
+-- 기존 기록 확인, 없으면 PENDING으로 등록
+COMMIT;            -- 외부 호출 전에 잠금을 푼다</code></pre>
+    <p>느린 외부 호출은 트랜잭션 밖에 뒀습니다. 호출하는 동안 잠금을 잡고 있으면 관계없는 요청까지 기다리기 때문입니다.</p>
+  </div>
+
+  <div class="prob" id="a4"><h3>병목 4. 도중에 죽으면 실행됐는지 알 수 없었습니다</h3>
+    <dl><div><dt>증상</dt><dd>“실행 중” 기록만 남은 채 프로세스가 사라졌습니다.</dd></div>
+    <div><dt>원인</dt><dd>외부 호출과 내부 기록은 하나로 묶을 수 없습니다. 시간이 지났다고 다시 실행하면, 느릴 뿐 살아 있는 프로세스와 겹칩니다.</dd></div>
+    <div><dt>해결</dt><dd>기록에 프로세스 번호와 만료 시각을 남겨 살아 있는지 확인했습니다. 다시 보내도 안전한 작업만 이어받고, 나머지는 멈춰서 사람이 확인하게 했습니다.</dd></div>
+    <div><dt>결과</dt><dd class="good">복구할 수 있는 3가지 모두 복구, 확인이 필요한 2가지는 중복 없이 멈춤</dd></div></dl>
+    <div class="tbl"><table class="txt">
+      <thead><tr><th scope="col">종료한 지점</th><th scope="col">결제 (중복을 걸러 줌)</th><th scope="col">메일 (걸러 주지 않음)</th></tr></thead>
+      <tbody><tr><th scope="row">A. 보내기 직전</th><td>이어받아 실행, 결제 1번</td><td>멈추고 확인 요청, 발송 0번</td></tr><tr><th scope="row">B. 보낸 직후</th><td>같은 키로 다시 요청, 결제 1번</td><td>멈추고 확인 요청, 발송 1번</td></tr><tr><th scope="row">C. 기록한 직후</th><td colspan="2">저장된 결과를 전달, 추가 호출 0번</td></tr></tbody>
+    </table></div>
+    <p class="cap">이 복구 규칙은 파일 기록 방식에서도 같은 결과였습니다. SQLite로 바꿔 달라진 것은 여러 프로세스가 겹칠 때입니다.</p>
+  </div>
+
+  <h3 id="a5">왜 SQLite인가</h3>
+  <figure><div class="tbl"><table class="txt">
+    <thead><tr><th scope="col">방법</th><th scope="col">판단</th><th scope="col">이유</th></tr></thead>
+    <tbody><tr class="key"><th scope="row">SQLite</th><td>선택</td><td>Node.js에 들어 있어 설치할 것이 없고, 트랜잭션과 UNIQUE 제약으로 중복 등록을 막을 수 있음</td></tr><tr><th scope="row">파일 + 운영체제 잠금</th><td>제외</td><td>운영체제마다 동작이 다르고, 죽은 프로세스의 잠금이 남을 수 있음</td></tr><tr><th scope="row">Redis, PostgreSQL</th><td>보류</td><td>설치 없이 재현하는 조건에 맞지 않음. 서버가 여러 대가 되면 PostgreSQL로 바꾸기로 정해 둠</td></tr></tbody>
+  </table></div></figure>
+
+  <h3 id="a6">만들면서 잡은 오류</h3>
   <ul>
-    <li>Node.js에 들어 있는 SQLite를 써서 따로 설치할 것이 없습니다.</li>
-    <li>느린 외부 호출이 잠금을 오래 잡지 않도록 호출은 트랜잭션 밖에 뒀습니다.</li>
-    <li>결과를 알 수 없는 메일은 다시 보내지 않고 멈춰서 사람이 확인하게 했습니다. 단순 알림은 다시 보내는 편이 낫다고 판단했지만, 아직 구현하지 않았습니다.</li>
+    <li><b>다른 주문이 같은 요청으로 보였습니다.</b> <code>JSON.stringify</code>에 키 목록을 넘기면 안쪽 객체의 키가 사라져 <code>{"order":{}}</code>만 남았습니다. 안쪽까지 정렬하는 함수로 바꾸고 테스트를 추가했습니다.</li>
+    <li><b>CI가 검사하지 않고 통과했습니다.</b> 링크 검사에 필요한 저장소가 없으면 그냥 성공으로 끝났습니다. 구조 검사와 링크 검사를 나누고, 검사하지 못하면 실패하게 했습니다.</li>
   </ul>
-  <h3>쓰지 않은 방법</h3>
-  <p>파일 잠금은 운영체제마다 동작이 달라서 뺐습니다. Redis와 PostgreSQL은 누구나 설치 없이 재현할 수 있어야 해서 쓰지 않았습니다.</p>
 </section>
 
-<section id="result"><h2>중복 실행이 사라졌습니다</h2>
-  <figure><table>
-    <thead><tr><th scope="col">12개 상황, 요청 45건</th><th scope="col">고치기 전</th><th scope="col">고친 뒤</th></tr></thead>
-    <tbody>
-      <tr class="key"><th scope="row">중복 실행</th><td>8건</td><td class="good">0건</td></tr>
-      <tr><th scope="row">외부 호출</th><td>40회</td><td>17회</td></tr>
-      <tr><th scope="row">같은 ID로 온 다른 요청 발견</th><td>0/4건</td><td>4/4건</td></tr>
-      <tr><th scope="row">정상 요청 처리</th><td>5/5건</td><td>5/5건</td></tr>
-    </tbody>
-  </table><figcaption>저장소에서 <code>npm run lab:multiprocess</code>를 실행하면 API 비용 없이 같은 실험을 돌려 볼 수 있습니다.</figcaption></figure>
+<section id="r"><h2>결과: 중복이 사라지고 정상 요청은 그대로 처리됐습니다</h2>
+  <figure><div class="tbl"><table>
+    <thead><tr><th scope="col">12개 상황, 요청 45건</th><th scope="col">파일 기록</th><th scope="col">SQLite</th></tr></thead>
+    <tbody><tr class="key"><th scope="row">중복 실행</th><td>8건</td><td class="good">0건</td></tr><tr><th scope="row">외부 호출</th><td>40회</td><td>17회</td></tr><tr><th scope="row">같은 ID로 온 다른 요청 발견</th><td>0/4건</td><td>4/4건</td></tr><tr><th scope="row">정상 요청 처리</th><td>5/5건</td><td>5/5건</td></tr><tr><th scope="row">강제 종료 뒤 복구</th><td>3/3건</td><td>3/3건</td></tr></tbody>
+  </table></div><figcaption>다시 7번 돌렸을 때도 중복, 외부 호출, 다른 요청 발견 수가 매번 같았습니다.</figcaption></figure>
+  <h3>5개 프로세스가 동시에 요청했을 때</h3>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">상황</th><th scope="col">파일 기록: 호출 / 실제 실행</th><th scope="col">SQLite: 호출 / 실제 실행</th></tr></thead>
+    <tbody><tr><th scope="row">같은 ID, 같은 결제</th><td>5 / 1</td><td>1 / 1</td></tr><tr class="key"><th scope="row">같은 ID, 같은 메일</th><td>5 / 5</td><td>1 / 1</td></tr><tr><th scope="row">다른 ID, 같은 결제</th><td>5 / 1</td><td>1 / 1</td></tr><tr class="key"><th scope="row">다른 ID, 같은 메일</th><td>5 / 5</td><td>1 / 1</td></tr><tr><th scope="row">같은 ID, 서로 다른 주문</th><td>5 / 5</td><td>1 / 1, 4건 거절</td></tr><tr><th scope="row">서로 다른 정상 주문</th><td>5 / 5</td><td>5 / 5</td></tr><tr><th scope="row">실행하던 프로세스를 종료</th><td>5 / 1</td><td>2 / 1</td></tr></tbody>
+  </table></div>
+  <p class="cap">결제는 외부 서버가 중복을 걸러 줘서 실제 실행이 1번이지만, 파일 기록 방식은 호출을 5번 보냈습니다.</p>
+  <h3>직접 돌려 보기</h3>
+<pre tabindex="0"><code>npm run lab:reliability     # 장애 상황 8가지, 무작위 장애 100번
+npm run lab:multiprocess    # 5개 프로세스, 파일 기록과 SQLite 비교</code></pre>
+</section>
+
+<section id="skill"><h2>두 번째 문제: 지식을 더 줬는데 답이 나빠졌습니다</h2>
+  <p>교과서에서 뽑은 설계 지식 19개를 AI 코딩 도구가 쓰는 스킬로도 만들었습니다. 정말 도움이 되는지 재다가 병목을 찾았습니다.</p>
+  <div class="prob"><dl>
+    <div><dt>상황</dt><dd>19개를 모두 읽히면 108.8K 토큰입니다. 처음 평가에서는 12번 중 11번 이겼지만, 볼 지식을 미리 골라 줬고 비교 대상의 답 일부가 길이 제한에 잘린 불공정한 조건이었습니다.</dd></div>
+    <div><dt>과제</dt><dd>필요한 것만 읽게 하고, 공정한 조건에서 다시 재기</dd></div>
+    <div><dt>행동</dt><dd>질문에 맞는 1~2개를 스스로 고르게 하고, 기본 모델, 지침만, 전체 스킬 세 가지로 나눠 비교했습니다. 예외 상황 대응이 기본 모델보다 1.42점 낮게 나왔습니다. 사례를 인용하느라 분량을 다 써서 뒤쪽 점검이 줄어든 것으로 보고, 실패 상황을 따로 점검하는 단계를 넣고 단어 수 제한을 없앴습니다.</dd></div>
+    <div><dt>결과</dt><dd class="good">토큰 87% 감소, 예외 상황 대응 −1.42점 → 0.00점, 인용 점수를 뺀 총점 −1.67점 → +1.50점</dd></div></dl>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">기본 모델과의 점수 차이</th><th scope="col">고치기 전</th><th scope="col">고친 뒤</th></tr></thead>
+      <tbody><tr><th scope="row">구체적인 방법 (10점)</th><td>−0.33</td><td>+0.42</td></tr><tr class="key"><th scope="row">예외 상황 대응 (10점)</th><td>−1.42</td><td>0.00</td></tr><tr><th scope="row">실행 가능성 (10점)</th><td>+0.08</td><td>+1.08</td></tr><tr><th scope="row">세 항목 합계 (30점)</th><td>−1.67</td><td class="good">+1.50</td></tr></tbody>
+    </table></div>
+    <p class="cap">설계 문제 6개를 LLM 심사자 하나가 채점한 작은 평가입니다. 고친 뒤 답이 약 1.5배 길어서 긴 답을 선호하는 영향이 섞였을 수 있습니다. 처음 평가의 91.7% 승률은 README와 배너에서 내렸습니다.</p>
+  </div>
+</section>
+
+<section id="book"><h2>웹 교과서: 오픈소스 에이전트 34개를 분석했습니다</h2>
+  <p>LangGraph, Cline, OpenCode, Letta 같은 오픈소스의 코드와 변경 기록을 19개 장, 41개 문제로 정리해 한국어와 영어로 공개했습니다. 개발자가 직접 밝힌 이유와 코드를 보고 추론한 이유를 나눠 적었습니다. 코드 링크 2,629개는 가리키는 파일과 줄이 맞는지 스크립트로 검사했고, 오류는 0건이었습니다.</p>
+  <figure><div class="bare"><img src="img/haw-case.webp" width="1600" height="1075" loading="lazy" alt="웹 교과서에서 스트리밍과 도구 실행 안정성을 다룬 글"></div><figcaption>위 실험도 이 교과서에 글로 실었습니다.</figcaption></figure>
 </section>
 
 <section id="limit"><h2>한계</h2><ul>
-  <li>한 컴퓨터 안에서만 통합니다. 서버가 여러 대라면 네트워크 데이터베이스가 필요합니다.</li>
-  <li>외부 서버가 중복을 걸러 주지 않으면 “정확히 한 번”은 보장할 수 없습니다. 그래서 결과를 모를 때는 멈춥니다.</li>
-  <li>로컬에서 만든 모의 장애로 쟀습니다. 실제 서비스의 장애율이 아닙니다.</li>
+  <li><b>한 컴퓨터 안에서만 통합니다.</b> 프로세스 번호로 살아 있는지 확인하므로, 서버가 여러 대라면 네트워크 데이터베이스와 다른 확인 방법이 필요합니다.</li>
+  <li><b>“정확히 한 번”은 보장할 수 없습니다.</b> 외부 서버가 중복을 걸러 주지 않으면 결과를 모를 때 멈추는 것까지가 한계이고, 그만큼 사람이 확인할 일이 생깁니다. 단순 알림은 다시 보내는 편이 낫다고 정했지만 아직 구현하지 않았습니다.</li>
+  <li><b>더 빨라졌다고는 할 수 없습니다.</b> 전체 실행 시간은 저장소 기록에서 9.9초 → 9.5초였지만, 다시 6번 잰 중앙값은 4.0초 → 4.5초였습니다.</li>
 </ul></section>
 
 <section id="role"><h2>제가 한 일</h2><dl class="rows" style="margin-top:20px">
-  <div><dt>직접 정한 것</dt><dd>문서를 늘리는 대신 장애를 재현하는 실험으로 바꾼 방향, 결제와 메일을 나눠 재는 조건, 위험에 따라 멈출 일과 다시 할 일을 나누는 기준(아직 구현 전)</dd></div>
-  <div><dt>AI에게 맡긴 것</dt><dd>오픈소스 34개의 분석 초안, 실험 코드의 초기 설계와 구현</dd></div>
+  <div><dt>직접 정한 것</dt><dd>문서를 늘리는 대신 장애를 재현하는 실험으로 바꾼 방향, 결제와 메일을 나눠 재는 조건, 정상 요청 대조군, 위험에 따라 멈출 일과 다시 할 일을 나누는 기준</dd></div>
+  <div><dt>근거</dt><dd><a href="https://github.com/Xnarin/how-agents-work/blob/main/docs/case-studies/01-stream-tool-reliability.md">실험 기록</a>, <a href="https://github.com/Xnarin/how-agents-work/blob/main/docs/benchmark.md">스킬 평가 기록</a>, <a href="https://github.com/Xnarin/how-agents-work/tree/main/labs/01-stream-tool-reliability">실험 코드</a></dd></div>
 </dl></section>
 </article>
 </div>
