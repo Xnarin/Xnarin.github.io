@@ -34,16 +34,16 @@
   <a class="work" href="rca-agent-anchoring.html">
     <span class="cover v-rca"><img class="dots" src="img/rca-hero.webp" width="1600" height="814" alt="시험 477문제의 채점 결과. 기존 에이전트는 28%, 최종 방식은 94%를 맞혔다"></span>
     <div>
-      <h3>RCA Agent Robust to Faulty Tools</h3>
+      <h3>Radix: RCA Agent That Knows When to Stop</h3>
       <p class="when">2026년 12월, 개인 프로젝트</p>
-      <p class="what">도구가 정답을 빠뜨리면 장애 분석 에이전트도 함께 틀리는 문제를 해결했습니다.</p>
-      <p class="skill">에이전트 구조 설계, 도구와 프롬프트 설계, 평가</p>
+      <p class="what">장애 원인을 찾는 에이전트가 틀린 도구에 끌려가지 않게 고치고, 남은 오답이 잘못된 재시작으로 이어지지 않게 막았습니다.</p>
+      <p class="skill">에이전트 구조 설계, 평가, 사람 승인 흐름</p>
       <dl class="nums">
         <div><dt>정답이 빠진 순위에서 정답률</dt><dd>28% → 94%</dd></div>
-        <div><dt>정답 서비스를 조회한 풀이</dt><dd>33% → 98%</dd></div>
-        <div><dt>최종 시험</dt><dd>477문제, 8,586회</dd></div>
+        <div><dt>엉뚱한 재시작 승인 요청</dt><dd>12건 → 5건</dd></div>
+        <div><dt>직접 낸 새 장애 12건</dt><dd>모두 기준 통과</dd></div>
       </dl>
-      <p class="tech">Python, LiteLLM, Claude Haiku 5.5, pytest</p>
+      <p class="tech">LangGraph, FastAPI, PostgreSQL, Docker, Claude Haiku 5.5</p>
     </div>
   </a>
   <a class="work" href="how-agents-work.html">
@@ -74,10 +74,10 @@
   <h2>기술</h2>
   <dl class="rows">
     <div><dt>언어</dt><dd>Python, JavaScript (Node.js)</dd></div>
-    <div><dt>AI 에이전트</dt><dd>ReAct 구조의 도구 호출 에이전트 개선(LiteLLM, Claude), 도구와 지시문 설계, 필요한 지식만 읽는 스킬 설계</dd></div>
+    <div><dt>AI 에이전트</dt><dd>ReAct 구조의 도구 호출 에이전트 개선(LiteLLM, Claude), LangGraph로 사람 승인과 이어 가기, 도구와 지시문 설계, 필요한 지식만 읽는 스킬 설계</dd></div>
     <div><dt>평가</dt><dd>대조 실험, 개발용과 시험용 문제 분리, 통계 검정, 호출별 토큰과 비용 기록</dd></div>
-    <div><dt>백엔드</dt><dd>SQLite 트랜잭션과 UNIQUE 제약, 중복 실행 방지, 여러 프로세스의 동시성, 장애 복구</dd></div>
-    <div><dt>테스트와 배포</dt><dd>pytest, node:test, 장애를 일으키는 테스트, GitHub Actions, GitHub Pages</dd></div>
+    <div><dt>백엔드</dt><dd>FastAPI, PostgreSQL 작업 대기열, SQLite 트랜잭션, 중복 실행 방지, 여러 프로세스의 동시성, 장애 복구</dd></div>
+    <div><dt>테스트와 배포</dt><dd>pytest, node:test, 장애를 일으키는 테스트, Docker, GitHub Actions, GitHub Pages</dd></div>
   </dl>
 </section>
 <section id="school">
