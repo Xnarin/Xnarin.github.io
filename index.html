@@ -32,15 +32,16 @@
   <h2>프로젝트</h2>
   <!-- 새 프로젝트는 아래 <a class="work"> 하나를 복사해 채운다 -->
   <a class="work" href="rca-agent-anchoring.html">
-    <span class="cover v-rca"><img class="dots" src="img/rca-hero.webp" width="1600" height="814" alt="시험 477문제의 채점 결과. 기존 에이전트는 28%, 최종 방식은 94%를 맞혔다"></span>
+    <span class="cover v-rca"><img class="dots" src="img/rca-hero.webp" width="1600" height="814" alt="이상 탐지 순위에서 정답이 누락된 조건의 시험 477문제 채점 결과. 기존 에이전트는 28%, 최종 방식은 94%를 맞혔다"></span>
     <div>
       <h3>Radix: RCA Agent That Knows When to Stop</h3>
       <p class="when">2026년 12월, 개인 프로젝트</p>
       <p class="what">장애 원인을 찾는 에이전트가 틀린 도구에 끌려가지 않게 고치고, 남은 오답이 잘못된 재시작으로 이어지지 않게 막았습니다.</p>
       <p class="skill">에이전트 구조 설계, 평가, 사람 승인 흐름</p>
       <dl class="nums">
-        <div><dt>정답이 빠진 순위에서 정답률</dt><dd>28% → 94%</dd></div>
-        <div><dt>엉뚱한 재시작 승인 요청</dt><dd>12건 → 5건</dd></div>
+        <div><dt>정답률, 이상 탐지 순위에서 정답이 누락된 조건</dt><dd>28% → 94%</dd></div>
+        <div><dt>정답률, 정상 순위</dt><dd>93% → 97%</dd></div>
+        <div><dt>엉뚱한 재시작 승인 요청, 기록 258건</dt><dd>12건 → 5건</dd></div>
         <div><dt>직접 낸 새 장애 12건</dt><dd>모두 기준 통과</dd></div>
       </dl>
       <p class="tech">LangGraph, FastAPI, PostgreSQL, Docker, Claude Haiku 5.5</p>
